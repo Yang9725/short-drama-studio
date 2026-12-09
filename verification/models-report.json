@@ -1,6 +1,6 @@
 {
   "passed": true,
-  "at": "2026-12-09T09:44:06.863994+00:00",
+  "at": "2026-12-09T10:04:18.654642+00:00",
   "checks": [
     "no bundled models or API credentials",
     "loopback settings save, secret redaction, 0600 permissions, origin/token checks; zero provider calls on save",

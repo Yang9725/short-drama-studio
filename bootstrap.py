@@ -17,8 +17,9 @@ REPOSITORY = "Yang9725/short-drama-studio"
 
 def main():
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--platform",required=True,choices=("workbuddy","kimi","deepseek","codex","generic"))
+    p.add_argument("--platform",required=True,choices=("workbuddy","kimi","deepseek","codex","generic","qwen","iflow","qoder","codebuddy","codebuddy-ide","trae","trae-cn","qoder-cn","cherry","doubao"))
     p.add_argument("--ref",default="main");p.add_argument("--open-setup",action="store_true")
+    p.add_argument("--mcp-config");p.add_argument("--user-home")
     ns=p.parse_args()
     if sys.version_info<(3,9):raise SystemExit("需要 Python 3.9+；请宿主使用其托管 Python 运行")
     if not all(c.isalnum() or c in "-_/ ." for c in ns.ref) or ".." in ns.ref or " " in ns.ref:
@@ -30,7 +31,7 @@ def main():
     with urllib.request.urlopen("https://codeload.github.com/"+REPOSITORY+"/zip/"+commit,timeout=60) as r:
         blob=r.read(16*1024*1024+1)
     if len(blob)>16*1024*1024:raise SystemExit("安装包超过大小限制")
-    target=Path.home()/".short-drama-studio"/"sources"/commit
+    target=(Path(ns.user_home).expanduser().resolve() if ns.user_home else Path.home())/".short-drama-studio"/"sources"/commit
     if not (target/"install.py").is_file():
         with tempfile.TemporaryDirectory(prefix="drama-install-") as temp:
             with zipfile.ZipFile(io.BytesIO(blob)) as z:
@@ -47,6 +48,8 @@ def main():
             target.parent.mkdir(parents=True,exist_ok=True)
             shutil.copytree(source,target)
     command=[sys.executable,str(target/"install.py"),"--platform",ns.platform]
+    if ns.mcp_config:command.extend(["--mcp-config",ns.mcp_config])
+    if ns.user_home:command.extend(["--user-home",ns.user_home])
     if ns.open_setup:command.append("--open-setup")
     subprocess.run(command,check=True)
 

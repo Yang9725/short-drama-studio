@@ -146,7 +146,7 @@ def main():
                   {"jsonrpc":"2.0","id":5,"method":"tools/call","params":{"name":"wrong_status","arguments":{"path":str(p)}}}]
         proc=subprocess.run([sys.executable,str(BUNDLE/"short-drama-studio/scripts/mcp_server.py")],input="\n".join(map(json.dumps,requests))+"\n",env=env,capture_output=True,text=True,check=True)
         responses=[json.loads(x) for x in proc.stdout.splitlines()]
-        assert len(responses)==5 and len(responses[1]["result"]["tools"])==17
+        assert len(responses)==5 and len(responses[1]["result"]["tools"])==18
         assert not responses[2]["result"]["isError"]
         assert responses[3]["result"]["isError"] and responses[4]["result"]["isError"]
         check("MCP stdio initialize, tool discovery, execution and path boundary")
@@ -159,6 +159,7 @@ def main():
         sandbox.mkdir()
         import shutil
         shutil.copytree(BUNDLE/"short-drama-studio",sandbox/"short-drama-studio",ignore=shutil.ignore_patterns("__pycache__"))
+        shutil.copytree(BUNDLE/"adapters",sandbox/"adapters",ignore=shutil.ignore_patterns("__pycache__"))
         installer.BASE=sandbox
         for platform in ("codex","kimi","deepseek","workbuddy"):
             user=sandbox/platform

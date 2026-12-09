@@ -14,7 +14,9 @@ import tempfile
 
 BASE = Path(__file__).resolve().parent
 NAME = "short-drama-studio"
-VERSION = "0.2.1"
+VERSION = "0.3.0"
+ADAPTERS = json.loads((BASE/"adapters/platforms.json").read_text(encoding="utf-8"))
+PLATFORMS = ("workbuddy", "kimi", "deepseek", "codex", "generic", *ADAPTERS)
 
 
 def put(path, value):
@@ -82,7 +84,7 @@ def copy_skill(source, target):
     put(marker,{"version":VERSION,"files":files})
 
 
-def install(platform,destination=None,projects_root=None,user_home=None,configure_mcp=True,dsh_profile="desktop"):
+def install(platform,destination=None,projects_root=None,user_home=None,configure_mcp=True,dsh_profile="desktop",mcp_config=None):
     user=Path(user_home or Path.home()).expanduser().resolve()
     state_home=user/".short-drama-studio"
     state_home.mkdir(parents=True,exist_ok=True);os.chmod(state_home,0o700)
@@ -90,8 +92,10 @@ def install(platform,destination=None,projects_root=None,user_home=None,configur
            "kimi":Path(str(user/".kimi-code") if user_home else os.environ.get("KIMI_CODE_HOME",str(user/".kimi-code"))),
            "deepseek":Path(str(user/".dsh") if user_home else os.environ.get("DSH_HOME",str(user/".dsh"))),
            "workbuddy":user/".workbuddy","generic":user/".agents"}
+    if platform in ADAPTERS:
+        roots[platform]=user/ADAPTERS[platform]["root"]
     platform_root=roots[platform].expanduser().resolve()
-    target=(Path(destination).expanduser().resolve() if destination else platform_root/"skills")/NAME
+    target=(Path(destination).expanduser().resolve() if destination else user/ADAPTERS[platform]["skill"] if platform in ADAPTERS else platform_root/"skills")/NAME
     copy_skill(BASE/NAME,target)
     root=Path(projects_root).expanduser().resolve() if projects_root else user/"short-drama-projects"
     root.mkdir(parents=True,exist_ok=True)
@@ -100,7 +104,15 @@ def install(platform,destination=None,projects_root=None,user_home=None,configur
     fragment=state_home/"adapters"/platform/"mcp.json";put(fragment,{"mcpServers":{NAME:server}})
     state="cli_ready";config_path=None
     if configure_mcp:
-        if platform in ("kimi","workbuddy"):
+        if platform in ADAPTERS:
+            adapter=ADAPTERS[platform]
+            if mcp_config or adapter["mode"]=="merge":
+                config_rel=next((x for x in adapter.get("config_candidates",[]) if (user/x).is_file()),adapter.get("config"))
+                config_path=Path(mcp_config).expanduser().resolve() if mcp_config else user/config_rel
+                state=merge_json(config_path,server)
+            else:
+                state="cli_ready_plugin_generated" if adapter["mode"]=="plugin" else "cli_ready_mcp_import_required"
+        elif platform in ("kimi","workbuddy"):
             config_path=platform_root/("mcp.json" if platform=="kimi" else ".mcp.json")
             state=merge_json(config_path,server)
         elif platform=="codex":
@@ -127,6 +139,9 @@ def install(platform,destination=None,projects_root=None,user_home=None,configur
                 backup(profile);put(profile,data);config_path=profile;state="configured"
             else:state="cli_ready_mcp_profile_missing"
         else:state="cli_ready_mcp_fragment_generated"
+    if platform=="doubao":
+        from adapters.doubao import build_plugin
+        build_plugin(BASE,state_home/"adapters/doubao/plugin")
     setup={"command":sys.executable,"args":[str(target/"scripts/setup_ui.py"),"--open"],"env":{"SHORT_DRAMA_HOME":str(state_home)}}
     receipt={"version":VERSION,"platform":platform,"skill":str(target),"configuration":str(config_path) if config_path else None,
         "mcp_state":state,"mcp_fragment":str(fragment),"projects_root":str(root),"model_configuration":str(state_home/"config.json"),
@@ -138,12 +153,13 @@ def install(platform,destination=None,projects_root=None,user_home=None,configur
 
 if __name__=="__main__":
     p=argparse.ArgumentParser(description=__doc__)
-    p.add_argument("--platform",required=True,choices=("workbuddy","kimi","deepseek","codex","generic"))
+    p.add_argument("--platform",required=True,choices=PLATFORMS)
+    p.add_argument("--mcp-config",help="用户或宿主确认的 MCP JSON 配置路径；用于 TRAE 等版本相关位置")
     p.add_argument("--destination");p.add_argument("--projects-root");p.add_argument("--user-home")
     p.add_argument("--skip-mcp",action="store_true");p.add_argument("--dsh-profile",default="desktop")
     p.add_argument("--open-setup",action="store_true");ns=p.parse_args()
     try:
-        r=install(ns.platform,ns.destination,ns.projects_root,ns.user_home,not ns.skip_mcp,ns.dsh_profile)
+        r=install(ns.platform,ns.destination,ns.projects_root,ns.user_home,not ns.skip_mcp,ns.dsh_profile,ns.mcp_config)
         print(json.dumps(r,ensure_ascii=False,indent=2))
         if ns.open_setup:subprocess.run([r["setup"]["command"]]+r["setup"]["args"],env=dict(os.environ,**r["setup"]["env"]),check=True)
     except Exception as e:

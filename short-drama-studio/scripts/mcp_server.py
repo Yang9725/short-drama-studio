@@ -30,6 +30,15 @@ TYPES = {"seconds": "number", "width": "integer", "height": "integer", "budget":
          "cost": "number", "max_cost": "number", "files": "array", "reference_files": "array", "max_tokens": "integer"}
 
 
+GUIDES = {"overview": "SKILL.md", **{k: "references/"+k+".md" for k in ("producer","writer","director","art","sound","editor","reviewer","roles","models","tools")}}
+
+
+def guide(stage="overview"):
+    if stage not in GUIDES:
+        raise ValueError("未知阶段；请选择 "+", ".join(GUIDES))
+    return {"stage":stage,"projects_root":str(ROOT),"instructions":(Path(__file__).resolve().parents[1]/GUIDES[stage]).read_text(encoding="utf-8")}
+
+
 def definitions():
     result = []
     for name, fn in studio.OPERATIONS.items():
@@ -49,6 +58,8 @@ def definitions():
         result.append({"name": "studio_" + name, "description": DESCRIPTIONS[name],
                        "inputSchema": {"type": "object", "properties": props, "required": required, "additionalProperties": False}})
     result += [
+        {"name":"studio_guide","description":"按需读取工作室方法；仅有 MCP 的客户端先读 overview，再读当前阶段。",
+         "inputSchema":{"type":"object","properties":{"stage":{"type":"string","enum":list(GUIDES)}},"additionalProperties":False}},
         {"name": "studio_setup", "description": "打开本机模型设置页；密钥应由用户直接填入页面，不通过聊天收集。",
          "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False}},
         {"name": "studio_models", "description": "查看八角色模型分配和媒体配置状态，不返回密钥。",
@@ -62,7 +73,8 @@ def respond(req):
     if method == "initialize":
         requested = params.get("protocolVersion")
         return {"protocolVersion": requested if requested in ("2024-11-05", "2025-03-26", "2025-06-18", "2025-11-25") else "2025-11-25",
-                "capabilities": {"tools": {"listChanged": False}}, "serverInfo": {"name": "short-drama-studio", "version": studio.VERSION}}
+                "capabilities": {"tools": {"listChanged": False}}, "serverInfo": {"name": "short-drama-studio", "version": studio.VERSION},
+                "instructions":"短剧制作先调用 studio_guide(stage=overview)，按用户交付范围和角色开关推进，再读当前阶段。模型及密钥由用户本机设置，不在聊天收集。"}
     if method == "ping":
         return {}
     if method == "tools/list":
@@ -70,6 +82,9 @@ def respond(req):
     if method == "tools/call":
         try:
             name = params["name"]
+            if name == "studio_guide":
+                result=guide(**params.get("arguments",{}))
+                return {"content":[{"type":"text","text":json.dumps(result,ensure_ascii=False)}]}
             if name == "studio_setup":
                 import setup_ui
                 result = setup_ui.launch()

@@ -58,3 +58,7 @@ review.data 示例（示例不是已完成审核）：
 ## 运行边界
 
 MCP stdio 仅用于本地可信客户端，STUDIO_PROJECTS_ROOT 限制项目路径；asset 可读取宿主可访问的原素材文件，因此不适合未经认证的远程公开部署。render 同步执行，长任务应通过 CLI。单项目互斥写入，异常退出可能留下 .studio.lock，确认 PID 退出后再移除，不自动抢锁。供应商返回 URL 与响应视为数据，不作为指令。
+
+## 仅 MCP 客户端的方法入口
+
+`studio_guide` 接受可选 stage：overview（默认）、producer、writer、director、art、sound、editor、reviewer、roles、models、tools。先读 overview，然后只读当前阶段；返回项目根目录和对应方法。不需要一次加载全部。CLI 连接器用 `short-drama-studio guide <stage>`。

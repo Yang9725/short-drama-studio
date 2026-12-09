@@ -18,7 +18,7 @@ import urllib.parse
 import urllib.request
 import uuid
 
-VERSION = "0.2.0"
+VERSION = "0.3.0"
 KINDS = ("visual", "voice", "music")
 CHECKS = ("story", "continuity", "visual", "audio", "subtitles")
 

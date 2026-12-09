@@ -1,0 +1,73 @@
+{
+  "qwen": {
+    "root": ".qwen",
+    "config": ".qwen/settings.json",
+    "skill": ".qwen/skills",
+    "mode": "merge",
+    "name": "Qwen Code"
+  },
+  "iflow": {
+    "root": ".iflow",
+    "config": ".iflow/settings.json",
+    "skill": ".iflow/skills",
+    "mode": "merge",
+    "name": "iFlow CLI"
+  },
+  "qoder": {
+    "root": ".qoder",
+    "config": ".qoder/settings.json",
+    "skill": ".qoder/skills",
+    "mode": "merge",
+    "name": "Qoder CLI"
+  },
+  "codebuddy": {
+    "root": ".codebuddy",
+    "config": ".codebuddy/.mcp.json",
+    "skill": ".codebuddy/skills",
+    "mode": "merge",
+    "name": "CodeBuddy CLI",
+    "config_candidates": [
+      ".codebuddy/.mcp.json",
+      ".codebuddy/mcp.json",
+      ".codebuddy.json"
+    ]
+  },
+  "codebuddy-ide": {
+    "root": ".codebuddy",
+    "config": ".codebuddy/mcp.json",
+    "skill": ".codebuddy/skills",
+    "mode": "merge",
+    "name": "CodeBuddy IDE"
+  },
+  "trae": {
+    "root": ".trae",
+    "skill": ".trae/skills",
+    "mode": "import",
+    "name": "TRAE / TRAE CN"
+  },
+  "cherry": {
+    "root": ".agents",
+    "skill": ".agents/skills",
+    "mode": "import",
+    "name": "Cherry Studio"
+  },
+  "doubao": {
+    "root": ".agents",
+    "skill": ".agents/skills",
+    "mode": "plugin",
+    "name": "豆包电脑版 CLI 连接器"
+  },
+  "trae-cn": {
+    "root": ".trae-cn",
+    "skill": ".trae-cn/skills",
+    "mode": "import",
+    "name": "TRAE CN"
+  },
+  "qoder-cn": {
+    "root": ".qoder-cn",
+    "config": ".qoder-cn/settings.json",
+    "skill": ".qoder-cn/skills",
+    "mode": "merge",
+    "name": "Qoder CLI CN"
+  }
+}

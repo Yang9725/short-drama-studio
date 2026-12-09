@@ -11,5 +11,10 @@ jobs:
       - run: |
           sudo apt-get update
           sudo apt-get install -y ffmpeg fonts-noto-cjk
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - run: python verification/adapters_check.py
+      - run: npm pack --dry-run
       - run: python verification/check.py
       - run: python verification/models_check.py

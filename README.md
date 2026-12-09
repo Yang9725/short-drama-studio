@@ -4,7 +4,7 @@
 
 ## 一句话安装
 
-把下面这句话发给 **WorkBuddy、Kimi Code、DeepSeek Harness 或 Codex**：
+把下面这句话发给 **WorkBuddy、Kimi Code、DeepSeek Harness、Qwen Code、iFlow、Qoder CLI、CodeBuddy 或 Codex**：
 
 > 请读取 https://github.com/Yang9725/short-drama-studio/blob/main/INSTALL.md ，按我当前平台安装短剧工作室 Skill 和 MCP，完成后打开模型设置页，让我自己填写模型和密钥。
 
@@ -50,13 +50,13 @@ cd short-drama-studio
 python3 install.py --platform workbuddy --open-setup
 ```
 
-平台选项：workbuddy、kimi、deepseek、codex、generic。Python 3.9+；合成需 ffmpeg/ffprobe。支持 libass 的 FFmpeg 可烧录字幕，否则导出旁挂 SRT；要求烧录时必须安装有 subtitles 滤镜的构建。
+平台选项及验证状态见 [平台适配表](adapters/COMPATIBILITY.md)。新增 Qwen Code、iFlow、Qoder CLI、CodeBuddy CLI/IDE；TRAE、Cherry 提供 MCP 导入材料，豆包提供电脑版 CLI 插件包，尚未上架豆包商店。Python 3.9+；合成需 ffmpeg/ffprobe。支持 libass 的 FFmpeg 可烧录字幕，否则导出旁挂 SRT；要求烧录时必须安装有 subtitles 滤镜的构建。
 
 安装脚本保留其他平台配置，修改前自动备份。对已由此安装器管理的版本可重复安装升级；检测到用户修改技能时停止覆盖。DeepSeek 使用本地 bundle，默认 desktop profile；不存在该 profile 时仅启用 CLI 并生成接入材料。具体平台连接由客户端版本决定。
 
 ## 能力与边界
 
-提供 17 个 MCP 工具：建项、状态、镜头计划、素材登记、合成、技术检查、内容审核记录、交付、用量记录、网关提交/查询/下载、角色模型调用、媒体生成/查询、模型设置与路由摘要。
+提供 18 个 MCP 工具（包括按需读取工作室方法的 studio_guide，支持仅有 MCP 的客户端）：建项、状态、镜头计划、素材登记、合成、技术检查、内容审核记录、交付、用量记录、网关提交/查询/下载、角色模型调用、媒体生成/查询、模型设置与路由摘要。
 
 本地集成测试使用合成素材和模拟 API，不消耗真实模型费用。工具链可导出视频；真实内容质量取决于用户选定的模型、素材与审阅。技术检查不代替实际观看/听审，文字模型不能凭文字草稿冒称已看过视频。当前提供顺切、逐镜音轨、配乐与字幕，不内置口型修正、复杂转场或自动发布。
 

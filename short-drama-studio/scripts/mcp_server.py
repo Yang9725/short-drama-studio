@@ -21,7 +21,7 @@ DESCRIPTIONS = {
     "submit": "向已配置生成网关提交收费任务，预算和有效授权必需，幂等键防重复提交。",
     "poll": "查询一次生成状态并对账，不自动循环轮询。",
     "fetch": "下载已完成生成成果并登记；需提供素材使用依据。",
-    "role_run": "按用户自配模型执行一个专业角色文字任务；需授权，会产生用户自己的 API 费用。",
+    "role_run": "执行角色路由：默认返回任务供当前平台模型完成；自定义模式按已配 API 调用并需授权。host 返回 awaiting_host 不是成品。",
     "media_generate": "通过用户配置的图像、配音或视频网关生成素材；需预算、授权和请求键。",
     "media_poll": "查询一次用户配置的视频生成任务；支持方舟或兼容异步网关，不自动循环轮询。",
 }
@@ -74,7 +74,7 @@ def respond(req):
         requested = params.get("protocolVersion")
         return {"protocolVersion": requested if requested in ("2024-11-05", "2025-03-26", "2025-06-18", "2025-11-25") else "2025-11-25",
                 "capabilities": {"tools": {"listChanged": False}}, "serverInfo": {"name": "short-drama-studio", "version": studio.VERSION},
-                "instructions":"短剧制作先调用 studio_guide(stage=overview)，按用户交付范围和角色开关推进，再读当前阶段。模型及密钥由用户本机设置，不在聊天收集。"}
+                "instructions":"短剧制作先调用 studio_guide(stage=overview)，按用户交付范围和角色开关推进。默认由当前会话模型完成文字角色，无需额外密钥。自定义模型可选，已有自定义路由继续保留；host 任务交接需由你实际完成。"}
     if method == "ping":
         return {}
     if method == "tools/list":
@@ -91,7 +91,8 @@ def respond(req):
                 return {"content": [{"type": "text", "text": json.dumps(result, ensure_ascii=False)}]}
             if name == "studio_models":
                 import models
-                result = {"roles": models.routes(), "media": {k: {"enabled": p.get("enabled", False), "model": p.get("model")} for k, p in models.load().get("media", {}).items()}}
+                result = {"default_execution": models.load()["default_execution"], "roles": models.routes(), "media": {k: {"enabled": p.get("enabled", False), "model": p.get("model")} for k, p in models.load().get("media", {}).items()},
+                          "note": "host 使用当前会话模型，不需要额外 API 配置；MCP 不读取宿主密钥，也不保证宿主媒体能力。宿主模型名称和用量未提供时保持未知。"}
                 return {"content": [{"type": "text", "text": json.dumps(result, ensure_ascii=False)}]}
             if not name.startswith("studio_") or name[7:] not in studio.OPERATIONS:
                 raise ValueError("未知工具")

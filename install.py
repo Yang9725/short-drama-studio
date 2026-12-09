@@ -14,7 +14,7 @@ import tempfile
 
 BASE = Path(__file__).resolve().parent
 NAME = "short-drama-studio"
-VERSION = "0.3.0"
+VERSION = "0.4.0"
 ADAPTERS = json.loads((BASE/"adapters/platforms.json").read_text(encoding="utf-8"))
 PLATFORMS = ("workbuddy", "kimi", "deepseek", "codex", "generic", *ADAPTERS)
 
@@ -147,7 +147,7 @@ def install(platform,destination=None,projects_root=None,user_home=None,configur
         "mcp_state":state,"mcp_fragment":str(fragment),"projects_root":str(root),"model_configuration":str(state_home/"config.json"),
         "setup":setup,"models_configured":(state_home/"config.json").exists(),
         "media_tools":{"ffmpeg":bool(shutil.which("ffmpeg")),"ffprobe":bool(shutil.which("ffprobe"))},
-        "note":"安装不会调用收费模型。新会话/重启宿主后加载；模型与密钥由用户在本地设置页自行填写。"}
+        "note":"安装不会调用收费模型。新会话/重启宿主后加载；新用户默认使用当前平台模型完成文字工作，无需额外密钥。已有自定义路由保留；需要自定义模型时再打开设置页。"}
     put(state_home/"installation.json",receipt);return receipt
 
 

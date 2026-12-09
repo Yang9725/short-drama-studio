@@ -1,18 +1,24 @@
-# 使用者自行配置模型
+# 默认平台模型与可选自定义模型
 
-本套件不预设供应商、商业模型名或密钥。宿主负责对话与工具调度；`role_run` 则读取本机配置，真实调用使用者为角色指定的文字模型。仅切换角色方法不构成模型切换。
+新用户默认使用当前平台会话模型：宿主按阶段读取角色方法完成文字任务，不需要额外 API Key。平台的计费与额度照常适用；不自动提取或复制宿主凭证。角色名称不代表模型切换，宿主未报告型号和 token 时保持未知。
+
+`default_execution` 为 host（新配置默认）或 custom；每角色 execution 可为 inherit、host、custom。inherit 跟随默认；host 忽略存留的 profile/model；custom 使用角色 profile 或 default_profile。`studio_models` 返回 execution、enabled、ready 与 configured；configured 仅表示自定义 API 已配置，host 即使 configured=false 也可由当前对话执行。关闭角色的 ready=false，不能绕过开关。
+
+旧配置没有 execution 时，已设 default_profile 则保留默认 custom，角色已有 profile 则保留该角色 custom，其余继承默认。兼容只在读取时补字段，不自动改写原配置、密钥或启用媒体。新用户添加服务本身不会切换执行方式。
 
 ## 设置入口
 
-MCP：`studio_setup {}` 返回本机设置 URL。CLI：`python3 scripts/setup_ui.py --open`。配置页只绑定 127.0.0.1，用户直接填写密钥，模型密钥不进入聊天。`studio_models {}` 查看不含密钥的路由。
+不需要先打开设置页才能开始创作。用户要求自定义模型或调整角色开关时，MCP：`studio_setup {}` 返回本机设置 URL。CLI：`python3 scripts/setup_ui.py --open`。配置页只绑定 127.0.0.1，用户直接填写密钥，模型密钥不进入聊天。`studio_models {}` 查看不含密钥的路由。
 
 一个文字服务包含 base_url、model、可选 api_key_env；base_url 填服务商要求的接口根地址，工具在其后追加 `/chat/completions`。用户在网页输入的密钥存入本机 secrets.json；环境变量优先。默认服务可被八角色继承；角色可覆盖服务及模型名。模型名称须填写实际已开通的 ID，不根据宣传名称猜测。
 
 ## 角色调用
 
-`studio_role_run` 参数：path、role、prompt、approval，选填 files（项目内相对文字文件路径）、max_tokens。role 取 producer/writer/director/artist/storyboard/sound/editor/reviewer。approval 记录用户当前有效的调用授权，不能伪造。输出保存到项目 jobs/，采用后才写入 script.md/plan.json。只读取当前角色方法和指定资料，输入上限48000字符，输出默认3000 tokens。
+`studio_role_run` 参数：path、role、prompt，选填 approval（custom 必填）、files（项目内相对文字文件路径）、max_tokens。host 返回 status=awaiting_host、instructions、task，由当前会话模型立即完成；工具不调用宿主模型、不产生虚构结果文件或用量。也可直接读取角色方法执行，无需先调用 role_run。
 
-该接口当前为文字调用，不自动解析图片/音轨/视频。导演与质检需要实际感知时应调用宿主提供的感知工具或交人工；不凭文字API自称已看过/听过。用户未允许额外收费调用时，可使用宿主当前模型进行文字策划，不调用 role_run。
+custom 会真实调用使用者指定的 API：role 取 producer/writer/director/artist/storyboard/sound/editor/reviewer。approval 记录用户当前有效的调用授权，不能伪造。输出保存到项目 jobs/，采用后才写入 script.md/plan.json。只读取当前角色方法和指定资料，输入上限48000字符，输出默认3000 tokens。
+
+该接口当前为文字调用，不自动解析图片/音轨/视频。导演与质检需要实际感知时应调用宿主提供的感知工具或交人工；不凭文字API自称已看过/听过。custom 缺配置或授权时明确报错，不静默改用宿主或其他 API；让用户完成设置或明确切回当前平台模型。
 
 ## 媒体调用
 

@@ -32,17 +32,17 @@ https://raw.githubusercontent.com/Yang9725/short-drama-studio/main/bootstrap.py
 Save it to an actual temporary path, then run with an available Python 3.9+ interpreter:
 
 ```sh
-python3 /actual/temp/path/bootstrap.py --platform workbuddy --open-setup
+python3 /actual/temp/path/bootstrap.py --platform workbuddy
 ```
 
-Replace the path and `workbuddy` with the actual values. The bootstrap resolves `main` to an immutable commit before downloading. Use `--ref v0.3.0` only when the user explicitly wants that release; the current main branch carries documentation updates.
+Replace the path and `workbuddy` with the actual values. The bootstrap resolves `main` to an immutable commit before downloading. Use `--ref <tag>` only when the user explicitly requests a release. Do not add `--open-setup` by default; use it only when the user asks to open settings.
 
 Alternatively, clone the repository and run:
 
 ```sh
 git clone https://github.com/Yang9725/short-drama-studio.git
 cd short-drama-studio
-python3 install.py --platform workbuddy --open-setup
+python3 install.py --platform workbuddy
 ```
 
 The installer backs up and merges configuration. Preserve other MCP entries and user edits. A conflict or nonstandard JSON requires a targeted host-side merge, not replacement of the whole file. Inspect the error; do not bypass the local skill-edit protection. For missing Python or FFmpeg, check the host's managed runtime first and follow its dependency-installation permissions. FFmpeg is needed for media assembly, not initial script writing.
@@ -59,12 +59,16 @@ The installer backs up and merges configuration. Preserve other MCP entries and 
 
 Report these as separate facts: files installed, host configuration written, client tools loaded. Check `installation.json` and its referenced paths. Where client tools are available, run `tools/list` and a read-only `studio_models` call. MCP-only clients should call `studio_guide` with `stage=overview`, then load only the current production stage. Never treat generated configuration as proof of a live connection.
 
-## 4. Let the user configure models
+## 4. Use the current platform model by default
 
-Show the URL returned by the installer or `studio_setup`. The user enters their own service URL, API key and model directly in that local page. Never ask them to paste keys into chat. Role models may inherit a default or be assigned individually; role switches and media-service switches are independent. Saving settings does not call paid models or authorize production.
+New installations use `default_execution=host`. The current conversation model performs enabled text roles by loading their stage guides; no separate API, provider selection or settings page is required. `configured=false` means no custom API profile, not that host work is blocked. Do not extract/copy host credentials or claim a platform model name or usage that the host has not reported. Platform billing and quotas still apply.
 
-Do not create eight persistent agents. Wait for a production brief; honor the user's chosen stopping point, including script-only or pre-video production packages.
+Preserve existing custom routes. For `execution=custom`, use the configured API and its authorization rules; do not silently fall back on configuration errors. For host mode, `studio_role_run` returns an `awaiting_host` task with instructions and input for YOU to complete. It is not a generated result or evidence of a model call. Alternatively follow the guide directly with the current conversation model. Save artifacts using available file tools; when unavailable deliver in chat and report that no project file was saved.
+
+Open `studio_setup` only when the user asks to customize models, change role switches, explicitly open settings, or repair an intended custom route. The user enters service URL, key and model in the local page; never request keys in chat. Default and per-role execution can select host/custom; role and media switches remain independent. Saving settings does not call models or authorize production.
+
+Use platform media tools only if actually exposed to this conversation. Missing image/video/speech capability does not block scripts and production packages. Configure a media service only when needed, or import externally generated assets. Do not create eight persistent agents. Honor the user's chosen stopping point.
 
 ## Completion response
 
-In the user's language, briefly state the installed platform, verified connection state, any remaining import/restart step and the local model-settings entry. If client validation was unavailable, say so. Do not call paid models to test installation, or announce the whole workflow as complete when client setup remains pending.
+In the user's language, briefly state the installed platform, verified connection state, any remaining import/restart step, and that enabled text roles use the current platform model by default (or report preserved custom routes). Mention optional model settings without opening them unprompted. If client validation was unavailable, say so. Do not call paid models to test installation, or announce the whole workflow as complete when client setup remains pending.

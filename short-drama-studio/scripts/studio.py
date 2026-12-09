@@ -18,7 +18,7 @@ import urllib.parse
 import urllib.request
 import uuid
 
-VERSION = "0.3.0"
+VERSION = "0.4.0"
 KINDS = ("visual", "voice", "music")
 CHECKS = ("story", "continuity", "visual", "audio", "subtitles")
 
@@ -551,7 +551,7 @@ def fetch(path, request_key, rights):
 OPERATIONS = {f.__name__: f for f in (init, status, plan, asset, render, qa, review, deliver, usage, submit, poll, fetch)}
 
 
-def role_run(path, role, prompt, approval, files=None, max_tokens=None):
+def role_run(path, role, prompt, approval="", files=None, max_tokens=None):
     import models
     return models.role_run(path, role, prompt, approval, files, max_tokens)
 

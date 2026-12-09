@@ -27,16 +27,18 @@
 複製整段，傳送到具備本機執行能力的 Agent 輸入框：
 
 ```text
-請讀取 https://github.com/Yang9725/short-drama-studio/blob/main/INSTALL.md ，依我目前使用的平台安裝短劇工作室 Skill 和 MCP，完成後開啟模型設定頁，讓我自行填寫模型和金鑰。請檢查安裝與載入結果；如需匯入或目前入口不支援安裝，請明確說明。
+請讀取 https://github.com/Yang9725/short-drama-studio/blob/main/INSTALL.md ，依我目前使用的平台安裝短劇工作室 Skill 和 MCP，預設使用目前平台模型；需要時我再自訂模型。請檢查安裝與載入結果；如需匯入或目前入口不支援安裝，請明確說明。
 ```
 
 平台需要能讀取 GitHub、執行本機命令並寫入設定；部分入口需要確認、匯入或重新啟動。一般網頁聊天不能據此自動安裝。請參閱[平台接入](#在哪些平台使用)。
 
-### ② 選擇角色，填寫自己的模型
+### ② 直接使用目前平台模型
 
-在本機設定頁填寫服務網址、API Key 和模型，勾選需要的角色。八個角色可以共用預設文字模型，也能分別指派；圖片、影片、語音服務各有獨立開關。
+安裝並載入後，目前對話模型就能按階段完成劇本、人物設定、分鏡與提示詞，無須重複設定文字模型。角色按需工作，不預設啟動八個獨立 Agent。
 
-**儲存設定不會呼叫付費模型。** 金鑰儲存在本機檔案或你指定的環境變數中，不會上傳至 GitHub；呼叫模型時用於連線至你選擇的供應商。請勿將金鑰傳到聊天中。
+想單獨指定模型或調整角色開關時，對 AI 說「開啟短劇工作室模型設定」。可以設定預設自訂服務，也可讓部分角色繼續使用目前平台模型。既有自訂設定會保留。
+
+**使用平台模型遵循平台本身的計費與額度，儲存設定不會呼叫模型。** 金鑰儲存在本機檔案或你指定的環境變數中，不會上傳至 GitHub；呼叫模型時用於連線至你選擇的供應商。請勿將金鑰傳到聊天中。
 
 ### ③ 說出你的製作需求
 
@@ -94,8 +96,8 @@ Qoder CLI 包含中國版與國際版。平台名稱指對應的 Agent、CLI 或
 
 ## 模型與費用，由你掌握
 
-- **文字**：相容 Chat Completions 的 API，八角色可獨立指派。
-- **圖片 / 語音**：相容 Images Generations / Audio Speech 的服務，或本專案非同步閘道。
+- **文字**：預設使用目前平台對話模型；可選相容 Chat Completions 的自訂 API，八角色可獨立選擇。
+- **圖片 / 語音**：優先使用目前對話實際可用的生成工具；也可自訂相容 Images Generations / Audio Speech 的服務或非同步閘道。
 - **影片**：火山方舟影片任務 API，或本專案非同步閘道；也可匯入外部生成結果。
 - **付費生成**：依使用者有效授權與預算執行。設定模型不會自動開始生成。
 
@@ -109,7 +111,7 @@ API 相容性取決於選用的供應商與實際型號。同步圖片、語音�
 ```sh
 git clone https://github.com/Yang9725/short-drama-studio.git
 cd short-drama-studio
-python3 install.py --platform workbuddy --open-setup
+python3 install.py --platform workbuddy
 ```
 
 將 `workbuddy` 換成[目前平台參數](adapters/COMPATIBILITY.md)。需要 Python 3.9+；媒體合成另需 FFmpeg / FFprobe。具備 libass 的 FFmpeg 可以燒錄字幕，否則提供外掛 SRT。

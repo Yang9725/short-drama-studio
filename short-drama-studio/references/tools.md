@@ -22,11 +22,11 @@ python3 scripts/studio.py <operation> --project /绝对路径/项目 --args-file
 | submit | shot（音乐可为 null）,kind,model,prompt,max_cost,approval,request_key |
 | poll | request_key |
 | fetch | request_key,rights |
-| role_run | role,prompt,approval；可选 files,max_tokens |
+| role_run | role,prompt；可选 approval（custom 必填）,files,max_tokens；host 返回任务供当前会话完成 |
 | media_generate | kind=image/video/speech,prompt,approval,request_key,max_cost；可选 shot,rights,reference_files |
 | media_poll | request_key |
 
-另有 MCP `studio_setup` 和 `studio_models`，不需要项目路径，分别打开本机设置页和查看路由。CLI 设置入口为 `scripts/setup_ui.py --open`。媒体自配接口和角色真实模型调用详见 models.md。
+另有 MCP `studio_setup` 和 `studio_models`，不需要项目路径，分别打开本机设置页和查看路由。CLI 设置入口为 `scripts/setup_ui.py --open`。默认由当前会话模型完成文字工作；自定义 API 可选。host 的 role_run 返回 awaiting_host 任务交接，需要宿主实际完成，不是生成结果。媒体自配接口和角色路由详见 models.md。
 
 `asset` 会把原文件复制到项目，按 SHA256 登记。参考图可保存在项目 references/ 下并在 bible.json 记录，只有成片采用画面才登记为 visual。`render` 默认忽略原视频声音，使用 voice，详见 sound.md。
 

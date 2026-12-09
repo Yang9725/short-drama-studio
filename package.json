@@ -1,6 +1,6 @@
 {
   "name": "@short-drama-studio/cli",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "description": "Local short-drama production tools with user-owned model settings",
   "license": "MIT",
   "bin": {

@@ -27,16 +27,18 @@ Bring writing, directing, art, storyboarding, sound, editing and review into the
 Copy the whole prompt into an agent with local command execution:
 
 ```text
-Read https://github.com/Yang9725/short-drama-studio/blob/main/INSTALL.md and install the Short Drama Studio Skill and MCP for the platform you are running in. Then open the model settings page so I can enter my own models and API keys. Verify installation and loading; clearly report any required import steps or unsupported entry point.
+Read https://github.com/Yang9725/short-drama-studio/blob/main/INSTALL.md and install the Short Drama Studio Skill and MCP for the platform you are running in. Use the current platform model by default; I will configure custom models only when needed. Verify installation and loading; clearly report any required import steps or unsupported entry point.
 ```
 
 The host needs GitHub access, local command execution and permission to write configuration. Some clients require confirmation, import or restart. An ordinary web chat cannot automatically install local tools. See [platforms](#platforms).
 
-### ② Choose roles and configure your models
+### ② Start with your current platform model
 
-Enter your service URL, API key and model in the local settings page. Roles can share a default text model or use individual assignments. Image, video and speech services have separate switches.
+After installation and loading, the current conversation model can write scripts, define characters and prepare storyboards and prompts. No extra text-model setup is needed. Roles work by stage without starting eight separate agents.
 
-**Saving settings does not call paid models.** Keys stay in a local file or an environment variable you choose, and are not uploaded to GitHub. During model calls, they authenticate to your chosen provider. Do not send keys in chat.
+To customize models or role switches, ask your agent to “open Short Drama Studio model settings.” Choose a default custom service or mix platform and custom models by role. Existing custom configurations are preserved.
+
+**Platform billing and quotas still apply. Saving settings does not call models.** Keys stay in a local file or an environment variable you choose, and are not uploaded to GitHub. During model calls, they authenticate to your chosen provider. Do not send keys in chat.
 
 ### ③ Describe what you want to make
 
@@ -94,8 +96,8 @@ New adapters have isolated configuration checks. WorkBuddy's installed-skill lis
 
 ## Your models. Your costs.
 
-- **Text:** Chat Completions-compatible services, with individual assignments for eight roles.
-- **Images / speech:** Images Generations / Audio Speech-compatible services, or this project's asynchronous gateway.
+- **Text:** The current platform conversation model by default; optional Chat Completions-compatible APIs, selectable by role.
+- **Images / speech:** Use tools actually exposed to the current conversation, or configure Images Generations / Audio Speech-compatible services or the asynchronous gateway.
 - **Video:** Volcengine Ark video task API, or this project's asynchronous gateway; externally generated media can also be imported.
 - **Paid generation:** Requires valid user authorization and a budget. Configuring a model does not start generation.
 
@@ -109,7 +111,7 @@ Compatibility depends on the provider and model. Budget reservations for synchro
 ```sh
 git clone https://github.com/Yang9725/short-drama-studio.git
 cd short-drama-studio
-python3 install.py --platform workbuddy --open-setup
+python3 install.py --platform workbuddy
 ```
 
 Replace `workbuddy` with your [platform parameter](adapters/COMPATIBILITY.md). Requires Python 3.9+. Media assembly also requires FFmpeg / FFprobe. A build with libass can burn subtitles; otherwise export includes a sidecar SRT.

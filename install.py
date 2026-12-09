@@ -14,7 +14,7 @@ import tempfile
 
 BASE = Path(__file__).resolve().parent
 NAME = "short-drama-studio"
-VERSION = "0.2.0"
+VERSION = "0.2.1"
 
 
 def put(path, value):

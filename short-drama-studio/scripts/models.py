@@ -23,7 +23,7 @@ def home():
 
 def defaults():
     return {"schema_version": 1, "default_profile": "", "profiles": {},
-            "roles": {k: {"profile": "", "model": ""} for k in ROLES}, "media": {},
+            "roles": {k: {"profile": "", "model": "", "enabled": True} for k in ROLES}, "media": {},
             "max_output_tokens": 3000, "request_timeout": 120}
 
 
@@ -65,6 +65,8 @@ def validate(cfg):
     if set(cfg.get("roles", {})) != set(ROLES):
         raise ValueError("需要完整的八角色配置")
     for role, route in cfg["roles"].items():
+        if not isinstance(route.get("enabled", True), bool):
+            raise ValueError("角色开关必须是布尔值")
         if route.get("profile") and route["profile"] not in profiles:
             raise ValueError(role + " 指向不存在的服务")
     studio.number(cfg.get("max_output_tokens"), "max_output_tokens", 64, 32000)
@@ -134,7 +136,7 @@ def routes():
         route = cfg["roles"][role]
         profile = route.get("profile") or cfg.get("default_profile")
         p = cfg["profiles"].get(profile, {})
-        out[role] = {"name": name, "profile": profile or None,
+        out[role] = {"name": name, "enabled": route.get("enabled", True), "profile": profile or None,
                      "model": route.get("model") or p.get("model") or None,
                      "configured": bool(profile and p)}
     return out
@@ -168,6 +170,8 @@ def role_run(path, role, prompt, approval, files=None, max_tokens=None):
         raise ValueError("需要有效角色和本次用户授权记录")
     cfg = load()
     route = routes()[role]
+    if not route["enabled"]:
+        raise ValueError("此角色已关闭；请在设置页显式开启后使用")
     if not route["configured"]:
         raise ValueError("角色尚未配置模型；先打开本地设置页")
     profile = cfg["profiles"][route["profile"]]

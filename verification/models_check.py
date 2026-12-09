@@ -88,6 +88,15 @@ def main():
             assert models.routes()["writer"]["model"]=="user-writer-override"
             assert models.routes()["director"]["model"]=="user-main"
             assert models.catalog("main")["models"]==["user-chosen-model"]
+            cfg["roles"]["writer"]["enabled"]=False
+            models.configure(cfg)
+            before=len(calls)
+            must_fail(models.role_run,str(root/"unused"),"writer","不应调用","test")
+            assert len(calls)==before
+            assert models.routes()["writer"]["enabled"] is False
+            cfg["roles"]["writer"]["enabled"]=True
+            models.configure(cfg)
+            checks.append("disabled role rejected before provider call; explicit re-enable restores routing")
             project=root/"project";studio.init(str(project),"offline fixture",seconds=4,width=180,height=320,budget=10)
             studio.plan(str(project),{"shots":[{"id":"s001","duration":4,"visual_prompt":"fixture","subtitle":"测试"}]})
             result=studio.role_run(str(project),"writer","写一个动作化转折","offline test")

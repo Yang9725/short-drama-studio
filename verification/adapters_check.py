@@ -39,7 +39,7 @@ def main():
   legacy=user/'.codebuddy.json'
   install.put(legacy,{'mcpServers':{'existing':{'command':'keep'}}})
   result=install.install('codebuddy',user_home=str(user))
-  assert result['configuration']==str(legacy)
+  assert result['configuration']==str(legacy.resolve())
   assert not (user/'.codebuddy/.mcp.json').exists()
   user=root/'jsonc';config=user/'.qwen/settings.json'
   config.parent.mkdir(parents=True);original='{// comment\n"mcpServers": {}}';config.write_text(original)
@@ -47,7 +47,7 @@ def main():
   except ValueError:pass
   else:raise AssertionError('JSONC must be preserved for host merge')
   assert config.read_text()==original
-  user=root/'explicit' 
+  user=root/'explicit'
   result=install.install('trae',user_home=str(user),mcp_config=str(user/'confirmed/mcp.json'))
   assert Path(result['configuration']).is_file()
   guide=mcp_server.respond({'method':'tools/call','params':{'name':'studio_guide','arguments':{'stage':'overview'}}})

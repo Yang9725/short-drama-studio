@@ -1,6 +1,8 @@
 #!/usr/bin/env python3
 """Loopback-only model settings UI. Keys never sent to the host chat or repository."""
 import argparse
+from contextlib import contextmanager
+import errno
 from http.server import BaseHTTPRequestHandler, ThreadingHTTPServer
 import json
 import os
@@ -8,6 +10,7 @@ from pathlib import Path
 import secrets
 import subprocess
 import sys
+import time
 import urllib.request
 import webbrowser
 import models
@@ -93,41 +96,105 @@ def make_server(port=0, token=None):
     return server, token
 
 
-def launch():
-    root = models.home(); root.mkdir(parents=True, exist_ok=True)
-    state_file = root / "setup-session.json"
-    if state_file.exists():
-        try:
-            state = studio.read(state_file)
-            req = urllib.request.Request(state["url"].split("#")[0] + "api/health", headers={"Authorization": "Bearer " + state["token"]})
-            with urllib.request.urlopen(req, timeout=2) as r:
-                if json.loads(r.read())["ok"]:
-                    return {"url": state["url"], "note": "在本机浏览器打开，密钥请直接填入页面，不要发到聊天中"}
-        except Exception:
-            pass
-    log = open(root / "setup.log", "ab")
-    try:
-        subprocess.Popen([sys.executable, str(Path(__file__).resolve()), "--serve"], stdin=subprocess.DEVNULL,
-                         stdout=log, stderr=log, start_new_session=True)
-    finally:
-        log.close()
-    import time
-    for _ in range(40):
-        if state_file.exists():
+@contextmanager
+def launch_lock(root):
+    # Kernel locks are released on process exit, including an interrupted agent.
+    # Keep the lock file: unlinking it could let waiters lock different inodes.
+    with open(root / ".setup-launch.lock", "a+b") as f:
+        os.chmod(f.name, 0o600)
+        if os.name == "nt":
+            import msvcrt
+            if f.tell() == 0:
+                f.write(b"0"); f.flush()
+            def lock():
+                f.seek(0); msvcrt.locking(f.fileno(), msvcrt.LK_NBLCK, 1)
+            def unlock():
+                f.seek(0); msvcrt.locking(f.fileno(), msvcrt.LK_UNLCK, 1)
+        else:
+            import fcntl
+            def lock():
+                fcntl.flock(f.fileno(), fcntl.LOCK_EX | fcntl.LOCK_NB)
+            def unlock():
+                fcntl.flock(f.fileno(), fcntl.LOCK_UN)
+        deadline = time.monotonic() + 12
+        while True:
             try:
-                state = studio.read(state_file)
-                req = urllib.request.Request(state["url"].split("#")[0] + "api/health", headers={"Authorization": "Bearer " + state["token"]})
-                with urllib.request.urlopen(req, timeout=.2) as r:
-                    if json.loads(r.read())["ok"]:
-                        return {"url": state["url"], "note": "在本机浏览器打开，密钥请直接填入页面，不要发到聊天中"}
-            except Exception:
-                pass
-        time.sleep(.1)
-    raise ValueError("设置服务未启动，请查看本地 setup.log")
+                lock(); break
+            except OSError as e:
+                if e.errno not in (errno.EACCES, errno.EAGAIN, errno.EDEADLK):
+                    raise
+                if time.monotonic() >= deadline:
+                    raise ValueError("另一个设置请求正在处理中，请稍后使用同一个设置链接") from e
+                time.sleep(.05)
+        try:
+            yield
+        finally:
+            unlock()
+
+
+def healthy_session(state_file):
+    try:
+        state = studio.read(state_file)
+        req = urllib.request.Request(state["url"].split("#")[0] + "api/health", headers={"Authorization": "Bearer " + state["token"]})
+        with urllib.request.urlopen(req, timeout=.3) as r:
+            if json.loads(r.read())["ok"]:
+                return state
+    except (OSError, ValueError, KeyError, TypeError):
+        pass
+    return None
+
+
+def launch(open_browser=False, reopen=False):
+    if not isinstance(open_browser, bool) or not isinstance(reopen, bool):
+        raise ValueError("打开设置页的开关必须为布尔值")
+    root = models.home(); root.mkdir(parents=True, exist_ok=True)
+    os.chmod(root, 0o700)
+    state_file = root / "setup-session.json"
+    with launch_lock(root):
+        state = healthy_session(state_file)
+        if state is None:
+            with open(root / "setup.log", "ab") as log:
+                process = subprocess.Popen([sys.executable, str(Path(__file__).resolve()), "--serve"],
+                    stdin=subprocess.DEVNULL, stdout=log, stderr=log, start_new_session=True)
+            for _ in range(40):
+                state = healthy_session(state_file)
+                if state is not None:
+                    break
+                if process.poll() is not None:
+                    break
+                time.sleep(.1)
+            if state is None:
+                raise ValueError("设置服务未启动，请查看本地 setup.log")
+        action = "not_requested"
+        if open_browser or reopen:
+            if state.get("browser_open_attempted") and not reopen:
+                action = "reused"
+            else:
+                # Persist before calling the OS so an interrupted client cannot
+                # repeat the same browser launch. Failure offers a manual link.
+                state["browser_open_attempted"] = True
+                state["browser_opened"] = False
+                studio.write(state_file, state)
+                try:
+                    state["browser_opened"] = bool(webbrowser.open(state["url"]))
+                except Exception:
+                    pass
+                studio.write(state_file, state)
+                action = "open_requested" if state["browser_opened"] else "manual_link"
+        notes = {
+            "not_requested": "仅返回设置链接，未打开浏览器。",
+            "open_requested": "已向系统发送一次打开请求，助手不要再次打开此链接。",
+            "reused": "沿用同一个设置链接，未重复打开。若页面已关闭，请点击链接或明确说“重新打开短剧工作室模型设置”。",
+            "manual_link": "自动打开未确认成功，请用户点击设置链接；助手不要重复执行打开命令。"
+        }
+        return {"url": state["url"], "browser_action": action, "browser_opened": state.get("browser_opened", False),
+                "note": notes[action] + "密钥只填在本机页面，不要发到聊天中。"}
 
 
 if __name__ == "__main__":
-    p = argparse.ArgumentParser(); p.add_argument("--serve", action="store_true"); p.add_argument("--open", action="store_true"); ns = p.parse_args()
+    p = argparse.ArgumentParser(); p.add_argument("--serve", action="store_true"); p.add_argument("--open", action="store_true")
+    p.add_argument("--reopen", action="store_true", help="用户明确要求重新打开已关闭的设置页时使用")
+    ns = p.parse_args()
     if ns.serve:
         server, token = make_server()
         url = "http://127.0.0.1:%d/#%s" % (server.server_port, token)
@@ -139,8 +206,9 @@ if __name__ == "__main__":
         except KeyboardInterrupt:
             pass
         finally:
-            server.server_close(); state_file.unlink(missing_ok=True)
+            server.server_close()
+            if state_file.exists() and studio.read(state_file).get("token") == token:
+                state_file.unlink(missing_ok=True)
     else:
-        result = launch(); print(json.dumps(result, ensure_ascii=False))
-        if ns.open:
-            webbrowser.open(result["url"])
+        result = launch(open_browser=ns.open, reopen=ns.reopen)
+        print(json.dumps(result, ensure_ascii=False))

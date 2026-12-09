@@ -1,6 +1,6 @@
 # 平台接入与验证范围
 
-2026-12-09，v0.4.1。配置生成测试不代表客户端已连接；新平台均待客户端实际制作验收。
+2026-12-09，v0.4.2。配置生成测试不代表客户端已连接；新平台均待客户端实际制作验收。
 
 | 平台参数 | 接入方式 | 当前验证 |
 |---|---|---|
@@ -26,6 +26,8 @@
 
 新用户默认由当前平台会话模型按角色方法完成文字工作，包括 DeepSeek Harness；不复制平台密钥，也不要求再次配置文字 API。需要先在宿主内具备可用的对话模型。平台的媒体工具只有实际开放给当前会话时才能调用；自定义 API 是可选项。已有自定义路由保留。此模式已做离线任务交接检查，尚未逐个平台完成真实会话验收。
 
+默认安装和验证不打开浏览器；模型设置由用户要求时再打开，同一设置服务重复调用会复用链接、不重复弹窗。明确要求重新打开时才使用 reopen。此修复验证了本地 MCP/CLI 并发调用，未据此声称 Harness 自身的登录、授权浏览器窗口也能受本项目控制。
+
 只有 MCP 的客户端先调用 `studio_guide(stage="overview")`，再按当前阶段读取 writer/director/art/sound/editor/reviewer/tools 等，不必另开八个 Agent。
 
 ## TRAE / Cherry
@@ -38,7 +40,7 @@
 
 运行 `python3 install.py --platform doubao`，在 `~/.short-drama-studio/adapters/doubao/plugin/` 生成插件。它使用 CLI 连接器，不提供远程 MCP；目前没有豆包商店安装链接。已使用官方 `@doubao-dev/cli@1.0.1` 的 PluginProject 离线读取与打包校验（1 个 Skill）。通过本人账号上传或导入；登录、发布及上架声明按豆包流程完成。GitHub 发布不等于豆包商店上架。
 
-连接器安装命令来自 GitHub v0.4.1：`npm install -g git+https://github.com/Yang9725/short-drama-studio.git#v0.4.1`，需 Node、Git、Python；Linux 连接器只支持 npm 安装，因此增加统一 Node CLI 桥。默认使用豆包当前会话模型完成文字角色；需要自定义时再运行 `short-drama-studio setup`。云沙箱不能访问用户电脑 localhost，不能套用本机设置页方案；应使用电脑版本地执行入口。未向 npm registry 发布同名包。
+连接器安装命令来自 GitHub v0.4.2：`npm install -g git+https://github.com/Yang9725/short-drama-studio.git#v0.4.2`，需 Node、Git、Python；Linux 连接器只支持 npm 安装，因此增加统一 Node CLI 桥。默认使用豆包当前会话模型完成文字角色；需要自定义时再运行 `short-drama-studio setup`。云沙箱不能访问用户电脑 localhost，不能套用本机设置页方案；应使用电脑版本地执行入口。未向 npm registry 发布同名包。
 
 ## 官方依据（接口与路径，需按客户端版本核对）
 

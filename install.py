@@ -14,7 +14,7 @@ import tempfile
 
 BASE = Path(__file__).resolve().parent
 NAME = "short-drama-studio"
-VERSION = "0.4.1"
+VERSION = "0.4.2"
 ADAPTERS = json.loads((BASE/"adapters/platforms.json").read_text(encoding="utf-8"))
 PLATFORMS = ("workbuddy", "kimi", "deepseek", "codex", "generic", *ADAPTERS)
 

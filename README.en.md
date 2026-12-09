@@ -38,6 +38,8 @@ After installation and loading, the current conversation model can write scripts
 
 To customize models or role switches, ask your agent to “open Short Drama Studio model settings.” Choose a default custom service or mix platform and custom models by role. Existing custom configurations are preserved.
 
+Default installation does not need a browser. Settings open only when requested, and repeated requests reuse the link without opening more windows. If you close the page, ask to “reopen Short Drama Studio model settings.”
+
 The installer agent explains which roles use the current conversation model, which use custom models or are disabled, and whether image, video and speech generation is available. Ask “show Short Drama Studio model settings and assignments” whenever you need a reminder.
 
 <details>

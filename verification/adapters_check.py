@@ -29,6 +29,7 @@ def main():
    assert overview['user_guidance'] and overview['platform_media_tools']=='not_checked'
    assert set(overview['media'])=={'image','video','speech'}
    assert not (user/'.short-drama-studio/config.json').exists()
+   assert not (user/'.short-drama-studio/setup-session.json').exists()
    if adapter['mode']=='merge':
     d=json.loads(Path(result['configuration']).read_text())
     assert d['existing']=='keep' and d['mcpServers']['other']['command']=='preserve'

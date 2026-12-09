@@ -60,8 +60,8 @@ def definitions():
     result += [
         {"name":"studio_guide","description":"按需读取工作室方法；仅有 MCP 的客户端先读 overview，再读当前阶段。",
          "inputSchema":{"type":"object","properties":{"stage":{"type":"string","enum":list(GUIDES)}},"additionalProperties":False}},
-        {"name": "studio_setup", "description": "打开本机模型设置页；密钥应由用户直接填入页面，不通过聊天收集。",
-         "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False}},
+        {"name": "studio_setup", "description": "按用户要求打开本机模型设置页并防重复弹窗。返回 browser_action 后不要再用浏览器工具打开；仅用户明确要求重新打开时传 reopen=true。",
+         "inputSchema": {"type": "object", "properties": {"reopen": {"type": "boolean", "description": "仅用户明确要求重新打开页面时为 true"}}, "additionalProperties": False}},
         {"name": "studio_models", "description": "查看八角色模型分配和媒体配置状态，不返回密钥。",
          "inputSchema": {"type": "object", "properties": {}, "additionalProperties": False}},
     ]
@@ -87,7 +87,7 @@ def respond(req):
                 return {"content":[{"type":"text","text":json.dumps(result,ensure_ascii=False)}]}
             if name == "studio_setup":
                 import setup_ui
-                result = setup_ui.launch()
+                result = setup_ui.launch(open_browser=True, **params.get("arguments", {}))
                 return {"content": [{"type": "text", "text": json.dumps(result, ensure_ascii=False)}]}
             if name == "studio_models":
                 import models

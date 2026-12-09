@@ -15,6 +15,7 @@ jobs:
         with:
           node-version: '22'
       - run: python verification/adapters_check.py
+      - run: python verification/setup_check.py
       - run: npm pack --dry-run
       - run: python verification/check.py
       - run: python verification/models_check.py

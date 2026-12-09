@@ -1,6 +1,6 @@
 {
   "passed": true,
-  "at": "2026-12-09T11:02:23.089617+00:00",
+  "at": "2026-12-09T11:17:51.823858+00:00",
   "checks": [
     "no bundled models or API credentials",
     "default host handoff through CLI/MCP without credentials, fabricated outputs or usage; disabled and incomplete custom routes blocked",

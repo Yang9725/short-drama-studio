@@ -1,0 +1,4 @@
+interface:
+  display_name: "短剧制作工作室"
+  short_description: "按需多角色制作短剧，从需求、分镜到声音剪辑与成片"
+  default_prompt: "使用 $short-drama-studio 从我的需求开始制作短剧，复用已有项目，推进到可观看的成片。"

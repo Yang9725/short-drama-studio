@@ -1,0 +1,10 @@
+{
+  "version":"look-v1",
+  "status":"draft_references_not_generated",
+  "characters":[
+    {"id":"daughter","adult":true,"appearance":"黑色齐肩直发，深蓝外套，米白内搭","voice":"成年女性，克制、轻声","reference_files":[]},
+    {"id":"mother","adult":true,"appearance":"灰黑短发，浅棕针织衫，深色长裤","voice":"成年女性，低缓温和","reference_files":[]}
+  ],
+  "scenes":[{"id":"door","layout":"门在画面右侧，室内暖光，室外冷色雨夜","reference_files":[]}],
+  "props":[{"id":"letter","appearance":"无可读文字的米黄色旧信封","handoff":"女儿右手→母亲左手"}]
+}

@@ -1,0 +1,14 @@
+{
+  "data": {
+    "title": "门外的信",
+    "reference_version": "look-v1",
+    "shots": [
+      {"id":"s001","duration":5,"character_ids":["daughter"],"scene_id":"door","reference_version":"look-v1","visual_prompt":"竖屏漫画风，雨夜门外，成年女儿穿深蓝外套，手握旧信封，犹豫后抬手敲门。中景固定镜头，门在画面右侧，冷色雨光。","subtitle":"","dialogue":"","continuity":"信封在女儿右手"},
+      {"id":"s002","duration":5,"character_ids":["mother","daughter"],"scene_id":"door","reference_version":"look-v1","visual_prompt":"沿用look-v1人物和门口参考。母亲从画面右侧打开门，看见门外淋雨的成年女儿。母亲停顿后侧身留出位置，屋内暖光照向门外。","subtitle":"怎么不带伞？","dialogue":"母亲：怎么不带伞？","continuity":"母亲在门内，女儿在门外"},
+      {"id":"s003","duration":6,"character_ids":["daughter"],"scene_id":"door","reference_version":"look-v1","visual_prompt":"女儿半身近景，沿用look-v1参考，右手把皱了的信封递向门内，眼神从信封移向母亲，嘴唇轻颤后说话。","subtitle":"这封信，我一直没敢寄。","dialogue":"女儿：这封信，我一直没敢寄。","continuity":"女儿从右手递信，不新增其他道具"},
+      {"id":"s004","duration":5,"character_ids":["mother","daughter"],"scene_id":"door","reference_version":"look-v1","visual_prompt":"双手近景，母亲先托住成年女儿湿冷的右手，再接过信封。暖光照在两人的手与旧信上，不出现可读文字。","subtitle":"先把手暖暖。","dialogue":"母亲：先把手暖暖。","continuity":"信封从女儿右手交到母亲左手"},
+      {"id":"s005","duration":5,"character_ids":["mother","daughter"],"scene_id":"door","reference_version":"look-v1","visual_prompt":"门口双人中景，沿用原方位，母亲左手拿信，右手牵着女儿进入门内。女儿低头笑了一下。雨仍落在屋檐外。","subtitle":"","dialogue":"","continuity":"两人由门外向门内移动，信在母亲左手"},
+      {"id":"s006","duration":4,"character_ids":[],"scene_id":"door","reference_version":"look-v1","visual_prompt":"门口空镜，门缓缓合拢，门缝暖光从宽变窄，屋檐雨水滴落，镜头固定。保持与首镜相同门的设计。","subtitle":"","dialogue":"","continuity":"人物已进屋，不再出现在门外"}
+    ]
+  }
+}

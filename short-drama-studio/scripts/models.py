@@ -159,6 +159,40 @@ def routes():
     return out
 
 
+def overview():
+    """Read-only routing facts and beginner guidance; never probes a provider."""
+    cfg = load()
+    role_routes = routes()
+    media = {kind: {"enabled": cfg.get("media", {}).get(kind, {}).get("enabled", False),
+                    "model": cfg.get("media", {}).get(kind, {}).get("model")}
+             for kind in MEDIA}
+    host_roles = [r["name"] for r in role_routes.values() if r["enabled"] and r["execution"] == "host"]
+    custom_roles = [r for r in role_routes.values() if r["enabled"] and r["execution"] == "custom"]
+    disabled = [r["name"] for r in role_routes.values() if not r["enabled"]]
+    lines = ["当前模型安排（客户端是否已加载，请由安装助手另外确认）："]
+    if host_roles:
+        lines.append("、".join(host_roles) + "：使用当前对话的模型，不用另外填写密钥。具体型号以平台当前会话显示为准。")
+    for r in custom_roles:
+        lines.append(r["name"] + "：自定义模型 " + (r["model"] or "尚未填写") +
+                     ("（已配置，未测试调用）" if r["configured"] else "（还需要设置，暂时不能使用）"))
+    if disabled:
+        lines.append("已关闭：" + "、".join(disabled) + "。")
+    lines.append("这些角色用文字模型做剧本、分镜或制作方案，不代表已接通图片、视频或配音生成。")
+    for kind, label in (("image", "图片"), ("video", "视频"), ("speech", "配音")):
+        p = media[kind]
+        lines.append(label + "：" + (("已启用自定义服务 " + (p["model"] or "型号未填写") + "，未测试生成。")
+                     if p["enabled"] else "未启用自定义服务；平台生成工具是否可用，需要安装助手检查。"))
+    lines.extend([
+        "想开始：直接说“帮我写一条30秒温情短剧，先交付剧本和分镜，不生成视频”。仅在所需角色开启、客户端已加载后开始。",
+        "想自定义或开关角色：直接说“打开短剧工作室模型设置”，由助手打开本机页面，不用自己改文件。",
+        "自定义文字模型：点“添加文字服务”，填写服务地址、模型名称和 API Key；再把“默认文字模型”的执行方式改为“自定义 API 模型”，选择默认文字服务，点“保存设置”。只换某个角色时，在该角色的执行方式选“自定义 API”，再选服务；其他角色保持原样。",
+        "想恢复平台模型：把默认或对应角色的执行方式改为“当前平台模型”，保存即可。图片、视频、配音在各自区域单独启用，按服务商要求填写，配音还需声音名称。",
+        "密钥只在本机设置页填写，不要发到聊天里。保存设置不会调用模型；实际使用按平台或供应商计费。"
+    ])
+    return {"default_execution": cfg["default_execution"], "roles": role_routes, "media": media,
+            "user_guidance": "\n".join(lines), "platform_media_tools": "not_checked"}
+
+
 def call_json(url, token, payload=None, timeout=120):
     check_url(url)
     headers = {"Accept": "application/json"}

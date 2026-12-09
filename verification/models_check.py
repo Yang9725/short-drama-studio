@@ -34,6 +34,9 @@ def main():
         assert not any(v["configured"] for v in models.routes().values())
         checks.append("no bundled models or API credentials")
         assert all(v["execution"] == "host" and v["ready"] and v["model"] is None for v in models.routes().values())
+        overview=models.overview()
+        assert overview["user_guidance"] and overview["platform_media_tools"]=="not_checked"
+        assert not any(p["enabled"] for p in overview["media"].values())
         host_project=root/"host-project"
         studio.init(str(host_project),"host-only writing")
         (host_project/"script.md").write_text("existing draft",encoding="utf-8")
@@ -112,6 +115,11 @@ def main():
             request=urllib.request.Request(ui_base+"/api/config",headers={"Authorization":"Bearer "+token})
             with urllib.request.urlopen(request) as r:
                 public=json.loads(r.read());assert "offline-secret" not in json.dumps(public)
+            before=len(calls);overview=models.overview()
+            assert "offline-secret" not in json.dumps(overview)
+            assert overview["roles"]["writer"]["model"]=="user-writer-override"
+            assert overview["media"]["video"]["enabled"] and len(calls)==before
+            checks.append("beginner model guidance reflects actual routes and media switches, without credentials or provider calls")
             request=urllib.request.Request(ui_base+"/api/config",headers={"Authorization":"Bearer "+token,"Origin":"https://untrusted.example"})
             must_fail(urllib.request.urlopen,request)
             assert (models.home()/"secrets.json").stat().st_mode&0o777==0o600

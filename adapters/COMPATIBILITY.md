@@ -1,6 +1,6 @@
 # 平台接入与验证范围
 
-2026-12-09，v0.4.0。配置生成测试不代表客户端已连接；新平台均待客户端实际制作验收。
+2026-12-09，v0.4.1。配置生成测试不代表客户端已连接；新平台均待客户端实际制作验收。
 
 | 平台参数 | 接入方式 | 当前验证 |
 |---|---|---|
@@ -38,7 +38,7 @@
 
 运行 `python3 install.py --platform doubao`，在 `~/.short-drama-studio/adapters/doubao/plugin/` 生成插件。它使用 CLI 连接器，不提供远程 MCP；目前没有豆包商店安装链接。已使用官方 `@doubao-dev/cli@1.0.1` 的 PluginProject 离线读取与打包校验（1 个 Skill）。通过本人账号上传或导入；登录、发布及上架声明按豆包流程完成。GitHub 发布不等于豆包商店上架。
 
-连接器安装命令来自 GitHub v0.4.0：`npm install -g git+https://github.com/Yang9725/short-drama-studio.git#v0.4.0`，需 Node、Git、Python；Linux 连接器只支持 npm 安装，因此增加统一 Node CLI 桥。默认使用豆包当前会话模型完成文字角色；需要自定义时再运行 `short-drama-studio setup`。云沙箱不能访问用户电脑 localhost，不能套用本机设置页方案；应使用电脑版本地执行入口。未向 npm registry 发布同名包。
+连接器安装命令来自 GitHub v0.4.1：`npm install -g git+https://github.com/Yang9725/short-drama-studio.git#v0.4.1`，需 Node、Git、Python；Linux 连接器只支持 npm 安装，因此增加统一 Node CLI 桥。默认使用豆包当前会话模型完成文字角色；需要自定义时再运行 `short-drama-studio setup`。云沙箱不能访问用户电脑 localhost，不能套用本机设置页方案；应使用电脑版本地执行入口。未向 npm registry 发布同名包。
 
 ## 官方依据（接口与路径，需按客户端版本核对）
 

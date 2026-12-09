@@ -91,8 +91,7 @@ def respond(req):
                 return {"content": [{"type": "text", "text": json.dumps(result, ensure_ascii=False)}]}
             if name == "studio_models":
                 import models
-                result = {"default_execution": models.load()["default_execution"], "roles": models.routes(), "media": {k: {"enabled": p.get("enabled", False), "model": p.get("model")} for k, p in models.load().get("media", {}).items()},
-                          "note": "host 使用当前会话模型，不需要额外 API 配置；MCP 不读取宿主密钥，也不保证宿主媒体能力。宿主模型名称和用量未提供时保持未知。"}
+                result = models.overview()
                 return {"content": [{"type": "text", "text": json.dumps(result, ensure_ascii=False)}]}
             if not name.startswith("studio_") or name[7:] not in studio.OPERATIONS:
                 raise ValueError("未知工具")

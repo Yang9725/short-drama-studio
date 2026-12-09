@@ -69,6 +69,27 @@ Open `studio_setup` only when the user asks to customize models, change role swi
 
 Use platform media tools only if actually exposed to this conversation. Missing image/video/speech capability does not block scripts and production packages. Configure a media service only when needed, or import externally generated assets. Do not create eight persistent agents. Honor the user's chosen stopping point.
 
-## Completion response
+## Completion response — required beginner walkthrough
 
-In the user's language, briefly state the installed platform, verified connection state, any remaining import/restart step, and that enabled text roles use the current platform model by default (or report preserved custom routes). Mention optional model settings without opening them unprompted. If client validation was unavailable, say so. Do not call paid models to test installation, or announce the whole workflow as complete when client setup remains pending.
+Always send a readable completion message in the user's language, not a dump of JSON, configuration paths or tool names. Use `studio_models` (CLI: `short-drama-studio models`) for current facts; the install receipt also includes a read-only `model_overview` with `user_guidance`. It describes configuration, not client connection or a successful provider call. If reading settings failed, say the model arrangement is unknown and help resolve it; never replace this with an assumed default.
+
+Include these points once after installation; on first use include any missing guidance briefly. Keep unrelated production replies short.
+
+1. **What is ready and what remains:** Name the actual platform. Separate files/configuration written from tools loaded. If import/restart/profile setup remains, state the exact next action first and do not say “ready to create” yet. Do not test paid generation.
+2. **Which roles use which model:** Group enabled host roles by name and say “the model in this conversation; no extra key needed.” Show a specific platform model name only when exposed reliably by the host, not inferred from its product name. List custom roles with their actual configured model, distinguishing configured from tested; list disabled roles. Sound/editing/art text planning does not imply audio/video/image generation.
+3. **Images, video, speech:** State each service's actual custom-enabled status. Check the tools actually exposed to this conversation without generating media; if none are exposed, say no platform tool is available here, and suggest custom service setup or external generation/import. If not checked, label it unconfirmed. Never infer media tools from a paid platform subscription.
+4. **One easy way to start:** Give one copyable brief, e.g. “帮我写一条30秒温情短剧，先交付剧本和分镜，不生成视频”. Adapt to enabled roles and actual connection state. Do not execute this sample without a request.
+5. **How to customize:** Give the exact user action “打开短剧工作室模型设置” (or its localized equivalent). When requested, call `studio_setup` or the CLI setup command and open the returned local URL when the host can do so; otherwise provide that actual clickable local URL for the user. Never invent a settings URL. Explain the page in plain language: add a text service; enter service URL, model name and API key; switch default execution to custom API and select that service; save. To change one role only, select custom API and a service on that role. To restore platform use, select current platform model and save. Role switches and media-service switches are independent. Image/video/speech are configured in their own sections; speech also needs a voice name.
+6. **Keys and costs:** Enter keys only on the local page, never in chat. Saving settings makes no model call. Platform use follows platform billing and quotas; custom calls follow the provider's charges. Do not open settings automatically just to display this explanation.
+
+Example style for a fresh install with tools verified (replace every status with observed facts; do not copy as evidence):
+
+> 短剧工作室已安装并加载，可以开始文字创作。
+>
+> 制片、编剧、导演、美术、分镜、声音方案、剪辑方案和质检文字任务：使用当前对话的模型，无需另填密钥。图片、视频、配音：未启用自定义服务；当前平台可用的生成工具为……（未检查则写待确认）。
+>
+> 现在可以直接说：「帮我写一条30秒温情短剧，先交付剧本和分镜，不生成视频。」
+>
+> 想换模型或调整角色，直接说：「打开短剧工作室模型设置。」添加服务，填地址、模型名和密钥，选择默认或对应角色使用自定义服务，再保存。不清楚字段时，让助手解释；密钥不要发到聊天里。以后也能切回当前平台模型。
+>
+> 保存设置不会调用模型；实际使用按平台或服务商规则计费。

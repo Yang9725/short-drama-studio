@@ -1,9 +1,10 @@
 {
   "passed": true,
-  "at": "2026-12-09T10:58:40.307273+00:00",
+  "at": "2026-12-09T11:02:23.089617+00:00",
   "checks": [
     "no bundled models or API credentials",
     "default host handoff through CLI/MCP without credentials, fabricated outputs or usage; disabled and incomplete custom routes blocked",
+    "beginner model guidance reflects actual routes and media switches, without credentials or provider calls",
     "loopback settings save, secret redaction, 0600 permissions, origin/token checks; zero provider calls on save",
     "mixed host/custom routes and read-only legacy migration preserve custom models and keys",
     "disabled role rejected before provider call; explicit re-enable restores routing",

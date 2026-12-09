@@ -14,7 +14,7 @@ import tempfile
 
 BASE = Path(__file__).resolve().parent
 NAME = "short-drama-studio"
-VERSION = "0.4.0"
+VERSION = "0.4.1"
 ADAPTERS = json.loads((BASE/"adapters/platforms.json").read_text(encoding="utf-8"))
 PLATFORMS = ("workbuddy", "kimi", "deepseek", "codex", "generic", *ADAPTERS)
 
@@ -84,6 +84,17 @@ def copy_skill(source, target):
     put(marker,{"version":VERSION,"files":files})
 
 
+def model_overview(state_home):
+    # Use the same read-only summary as MCP/CLI, with the target user's settings.
+    # Never inherit a different user's SHORT_DRAMA_HOME or echo configuration errors.
+    try:
+        result=subprocess.run([sys.executable,str(BASE/"adapters/cli.py"),"models"],
+            env=dict(os.environ,SHORT_DRAMA_HOME=str(state_home)),capture_output=True,text=True,timeout=10,check=True)
+        return json.loads(result.stdout)
+    except (OSError, ValueError, subprocess.SubprocessError):
+        return {"error":"无法读取已有模型设置，请让助手检查本机配置；尚未确认各角色使用哪个模型。"}
+
+
 def install(platform,destination=None,projects_root=None,user_home=None,configure_mcp=True,dsh_profile="desktop",mcp_config=None):
     user=Path(user_home or Path.home()).expanduser().resolve()
     state_home=user/".short-drama-studio"
@@ -146,6 +157,7 @@ def install(platform,destination=None,projects_root=None,user_home=None,configur
     receipt={"version":VERSION,"platform":platform,"skill":str(target),"configuration":str(config_path) if config_path else None,
         "mcp_state":state,"mcp_fragment":str(fragment),"projects_root":str(root),"model_configuration":str(state_home/"config.json"),
         "setup":setup,"models_configured":(state_home/"config.json").exists(),
+        "model_overview":model_overview(state_home),
         "media_tools":{"ffmpeg":bool(shutil.which("ffmpeg")),"ffprobe":bool(shutil.which("ffprobe"))},
         "note":"安装不会调用收费模型。新会话/重启宿主后加载；新用户默认使用当前平台模型完成文字工作，无需额外密钥。已有自定义路由保留；需要自定义模型时再打开设置页。"}
     put(state_home/"installation.json",receipt);return receipt

@@ -38,6 +38,19 @@ After installation and loading, the current conversation model can write scripts
 
 To customize models or role switches, ask your agent to “open Short Drama Studio model settings.” Choose a default custom service or mix platform and custom models by role. Existing custom configurations are preserved.
 
+The installer agent explains which roles use the current conversation model, which use custom models or are disabled, and whether image, video and speech generation is available. Ask “show Short Drama Studio model settings and assignments” whenever you need a reminder.
+
+<details>
+<summary><strong>Want your own model? Follow these three steps</strong></summary>
+
+1. Ask your agent to “open Short Drama Studio model settings” and open the local page it provides.
+2. Click “添加文字服务” (add text service). Enter the service URL, model name and API key from your provider's console. Enter the key only on this page.
+3. For all roles, select “自定义 API 模型” (custom API model) as the default and choose the service. For one role, select “自定义 API” and its service on that role. Click “保存设置” (save settings).
+
+To restore platform use, select “当前平台模型” (current platform model) and save. Role switches and image/video/speech services are separate. Ask the agent about unfamiliar fields; never paste keys into chat. The settings page currently uses Simplified Chinese; labels above match the page.
+
+</details>
+
 **Platform billing and quotas still apply. Saving settings does not call models.** Keys stay in a local file or an environment variable you choose, and are not uploaded to GitHub. During model calls, they authenticate to your chosen provider. Do not send keys in chat.
 
 ### ③ Describe what you want to make

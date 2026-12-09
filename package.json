@@ -3,7 +3,22 @@
   "version": "0.3.0",
   "description": "Local short-drama production tools with user-owned model settings",
   "license": "MIT",
-  "bin": {"short-drama-studio": "bin/studio.cjs"},
-  "engines": {"node": ">=18"},
-  "files": ["bin/", "adapters/", "short-drama-studio/", "install.py", "LICENSE", "README.md"]
+  "bin": {
+    "short-drama-studio": "bin/studio.cjs"
+  },
+  "engines": {
+    "node": ">=18"
+  },
+  "files": [
+    "bin/",
+    "adapters/",
+    "short-drama-studio/",
+    "install.py",
+    "LICENSE",
+    "README.md",
+    "assets/",
+    "README.en.md",
+    "README.zh-TW.md",
+    "INSTALL.md"
+  ]
 }

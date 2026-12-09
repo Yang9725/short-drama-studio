@@ -1,48 +1,110 @@
-# 短剧工作室 · Short Drama Studio
+<p align="center">
+  <img src="assets/logo.png" width="128" height="128" alt="Short Drama Studio logo">
+</p>
+<h1 align="center">Short Drama Studio</h1>
+<p align="center"><strong>短剧工作室 · 从一句灵感，到你想交付的那一步。</strong></p>
+<p align="center">
+  <a href="README.md">简体中文</a> · <a href="README.zh-TW.md">繁體中文</a> · <a href="README.en.md">English</a>
+</p>
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-MIT-9b8afb" alt="License: MIT"></a>
+  <img src="https://img.shields.io/badge/Python-3.9%2B-39c5cf" alt="Python 3.9 or newer">
+  <img src="https://img.shields.io/badge/Skill_%2B_MCP-local-e18bd5" alt="Skill and local MCP">
+  <a href="https://github.com/Yang9725/short-drama-studio/actions/workflows/check.yml"><img src="https://github.com/Yang9725/short-drama-studio/actions/workflows/check.yml/badge.svg" alt="Offline verification"></a>
+</p>
+<p align="center"><a href="#一分钟开始">开始使用</a> · <a href="#选择你的制作方式">制作方式</a> · <a href="#在哪些平台使用">平台接入</a> · <a href="INSTALL.md">AI 安装说明</a></p>
 
-一个可安装到 AI Agent 平台的短剧制作体系：从一句需求，推进到剧本、角色场景、分镜、图片/视频、声音、剪辑和 MP4 交付。包含 Skill、本地 MCP、CLI 与模型设置页。模型和密钥全部由使用者自己配置。
+---
 
-## 一句话安装
+把编剧、导演、美术、分镜、声音、剪辑与质检的方法，装进你熟悉的 AI 工具。
 
-把下面这句话发给 **WorkBuddy、Kimi Code、DeepSeek Harness、Qwen Code、iFlow、Qoder CLI、CodeBuddy 或 Codex**：
+**只写剧本、准备视频平台制作包，或继续生成素材并剪辑成片——由你决定。** 角色按需开启，模型由你选择，项目进度保存在本机。
 
-> 请读取 https://github.com/Yang9725/short-drama-studio/blob/main/INSTALL.md ，按我当前平台安装短剧工作室 Skill 和 MCP，完成后打开模型设置页，让我自己填写模型和密钥。
+## 一分钟开始
 
-需要平台具备读取网页、本地文件和执行命令的能力，并允许安装。平台可能要求确认或重启；普通网页聊天不具备这些能力时不能自动安装。GitHub 用于分发源码，MCP 和媒体处理在使用者本机运行，不需要搭建公网服务器。
+### ① 把这句话发给你的 AI
 
-## 模型由你配置
+复制整段，发送到具备本地执行能力的 Agent 输入框：
 
-安装后在本地设置页填写：
+```text
+请读取 https://github.com/Yang9725/short-drama-studio/blob/main/INSTALL.md ，按我当前平台安装短剧工作室 Skill 和 MCP，完成后打开模型设置页，让我自己填写模型和密钥。请检查安装和加载结果；如需导入或当前入口不支持安装，请明确说明。
+```
 
-- **文字服务**：兼容 Chat Completions 的根地址、API Key、默认模型。
-- **八角色**：制片人、编剧、导演、美术师、分镜师、声音师、剪辑师、成片质检；可共用默认模型，也可单独指定服务和模型。
-- **图片**：兼容 Images Generations 的服务，或本项目异步生成网关。
-- **配音**：兼容 Audio Speech 的服务、模型和声音 ID，或异步网关。
-- **视频**：火山方舟视频任务 API（根地址填到 `/api/v3`，模型填自己账户已开通的模型/接入点 ID），或本项目异步网关。
+平台需要能读取 GitHub、运行本地命令和写入配置；部分入口需要确认、导入或重启。普通网页聊天不能据此自动安装。见[平台接入](#在哪些平台使用)。
 
-不内置任何商业模型名、账户或密钥。第三方服务必须支持所选协议，兼容程度以供应商文档和实测为准；普通聊天服务不能代替图像/视频/配音服务。也可使用宿主已有生成工具，再登记成果。
+### ② 选择角色，填写自己的模型
 
-设置保存在 `~/.short-drama-studio/config.json`，密钥单独保存在本机 `secrets.json`（权限 0600）或你指定的环境变量中，不进入 Git 仓库。保存设置不会调用收费模型。需要再次配置时，对 AI 说“打开短剧工作室模型设置”。
+在本机设置页填写服务地址、API Key 和模型，勾选需要的角色。八个角色可以共用默认文字模型，也可以分别分配；图片、视频、配音服务独立开关。
 
-## 按需开启角色
+**保存设置不会调用收费模型。** 密钥保存在本机文件或你指定的环境变量中，不上传到 GitHub；调用模型时用于连接你选择的供应商。不要把密钥发送到聊天中。
 
-设置页可逐一开启/关闭八角色；关闭角色的模型调用会被拒绝。图片、视频和配音服务另有独立开关，配置模型不会自动启动制作。
+### ③ 说出你的制作需求
 
-- 只要剧本：开启编剧及所需制片/审核角色。
-- 去外部视频平台制作：开启所需编剧、导演、美术、分镜角色，要求“只交付视频生成前制作包”；生成服务可全部关闭。
-- 自配模型制作成片：开启需要的角色和媒体服务，再按预算推进。已在外部生成的素材也可导入后剪辑。
+```text
+制作一条30秒竖屏温情漫剧，两名成年角色，一个场景。
+只做到视频生成前，交付剧本、人物设定、逐镜脚本、视频提示词和参考图要求。
+我自己去视频平台生成。
+```
 
-示例：“只做到视频生成前，输出剧本、逐镜脚本、人物设定、视频提示词和参考图要求，我自己去视频平台生成。”
+## 选择你的制作方式
 
-## 制作方式
+| 你想完成什么 | 开启哪些能力 | 获得什么 |
+| :--- | :--- | :--- |
+| **写一个好故事** | 编剧，以及需要的制片、审核角色 | 剧本、对白和节奏安排 |
+| **去视频平台制作** | 需要的编剧、导演、美术、分镜角色 | 人物与场景设定、逐镜脚本、提示词、参考图要求 |
+| **在工作室完成影片** | 所需角色 + 自配媒体服务，或导入已有素材 | 生成素材、声音、字幕和剪辑导出 |
 
-> 使用短剧工作室，制作一条30秒竖屏原创温情漫剧，两名成年角色，一个场景。先完成剧本和分镜，再按我确认的预算生成，配音、剪辑并交付成片。
+不必一次开启全部角色。有图片模型，就使用图片生成；没有视频接口，也可以在外部平台生成后导入素材，继续制作。
 
-一个调度者按阶段加载八角色方法；不默认启动八个独立聊天。项目文件保存进度、镜头、参考版本、采用素材和费用；只传当前任务所需信息。模型文字调用只加载相关角色方法和显式选定的资料，自动处理下载、探测、转码和合成。具体 token 节省比例需要同质量任务对比实测。
+```mermaid
+flowchart LR
+    A[一句需求] --> B[剧本与角色]
+    B --> C[分镜与提示词]
+    C --> D[制作包交付]
+    C --> E[生成或导入素材]
+    E --> F[声音 · 字幕 · 剪辑]
+    F --> G[检查与影片交付]
+```
 
-支持断点续作、局部返工、稳定镜号、预算预留和已有结果保护。图片与配音同步接口、方舟视频接口的 max_cost 是本地预留，不能强制上游扣费上限；实际费用以供应商账单为准。生成状态不明时不自动重发。
+## 为什么这样制作
 
-## 手动安装
+| 能力 | 对你的帮助 |
+| :--- | :--- |
+| **角色按需工作** | 一个调度者按阶段加载专业方法，不默认创建八个常驻聊天 |
+| **模型自由分配** | 不绑定供应商；为不同角色选择合适的文字模型 |
+| **项目可以续作** | 保存镜号、参考版本、采用素材与进度，支持局部修改 |
+| **程序承担重复操作** | 工具处理下载、媒体检查、转码和合成 |
+| **用量如实记录** | 区分 token 与媒体费用；拿不到的用量保持未知 |
+
+采用按需读取和文件交接以减少重复上下文；**具体节省多少 token，仍需同质量任务实测。**
+
+## 在哪些平台使用
+
+| 接入方式 | 平台 | 当前范围 |
+| :--- | :--- | :--- |
+| **提供安装适配** | WorkBuddy、Kimi Code、DeepSeek Harness、Codex、Qwen Code、iFlow、Qoder CLI、CodeBuddy CLI / IDE | 自动生成或合并对应配置；客户端连接需实际确认 |
+| **导入 MCP 配置** | TRAE / TRAE CN、Cherry Studio | 提供导入材料；按客户端操作完成接入 |
+| **电脑版插件包** | 豆包 | 已生成 CLI 连接器插件，尚未上架豆包商店及完成客户端验收 |
+
+Qoder CLI 包含中国版与国际版。平台名称指对应的 Agent、CLI 或 IDE 入口，不表示同名网页聊天都支持安装。
+
+新平台已做隔离配置检查，WorkBuddy 已验证技能列表识别；**尚未逐个平台完成真实成片验收。**
+
+[查看完整平台参数、安装路径与验证状态 →](adapters/COMPATIBILITY.md)
+
+## 模型与费用，由你掌握
+
+- **文字**：兼容 Chat Completions 的接口，八角色可独立分配。
+- **图片 / 配音**：兼容 Images Generations / Audio Speech 的服务，或本项目异步网关。
+- **视频**：火山方舟视频任务接口，或本项目异步网关；也可导入外部生成结果。
+- **收费生成**：按用户有效授权和预算推进。配置模型不会自动开始生成。
+
+接口兼容性以所选供应商和实际型号为准。同步图片、配音与方舟视频的预算预留不能强制限制供应商扣费；最终费用以供应商账单为准。
+
+[模型设置与接口说明 →](short-drama-studio/references/models.md)
+
+<details>
+<summary><strong>手动安装与运行要求</strong></summary>
 
 ```sh
 git clone https://github.com/Yang9725/short-drama-studio.git
@@ -50,23 +112,32 @@ cd short-drama-studio
 python3 install.py --platform workbuddy --open-setup
 ```
 
-平台选项及验证状态见 [平台适配表](adapters/COMPATIBILITY.md)。新增 Qwen Code、iFlow、Qoder CLI、CodeBuddy CLI/IDE；TRAE、Cherry 提供 MCP 导入材料，豆包提供电脑版 CLI 插件包，尚未上架豆包商店。Python 3.9+；合成需 ffmpeg/ffprobe。支持 libass 的 FFmpeg 可烧录字幕，否则导出旁挂 SRT；要求烧录时必须安装有 subtitles 滤镜的构建。
+将 `workbuddy` 换成[当前平台参数](adapters/COMPATIBILITY.md)。Python 3.9+；媒体合成另需 FFmpeg / FFprobe。带 libass 的 FFmpeg 可烧录字幕，否则提供旁挂 SRT。
 
-安装脚本保留其他平台配置，修改前自动备份。对已由此安装器管理的版本可重复安装升级；检测到用户修改技能时停止覆盖。DeepSeek 使用本地 bundle，默认 desktop profile；不存在该 profile 时仅启用 CLI 并生成接入材料。具体平台连接由客户端版本决定。
+GitHub 分发源码，本地 MCP 和媒体处理在使用者电脑运行，不需要为本地模式部署公网服务器。模型请求会发送到使用者配置的服务。
 
-## 能力与边界
+安装器修改配置前备份，保留其他条目；发现本地修改过的技能时停止覆盖。DeepSeek 缺少目标 profile 时只准备 CLI 与接入材料。仅支持 MCP 的客户端可先调用 `studio_guide` 读取制作方法。
 
-提供 18 个 MCP 工具（包括按需读取工作室方法的 studio_guide，支持仅有 MCP 的客户端）：建项、状态、镜头计划、素材登记、合成、技术检查、内容审核记录、交付、用量记录、网关提交/查询/下载、角色模型调用、媒体生成/查询、模型设置与路由摘要。
+设置：`~/.short-drama-studio/config.json`。密钥：本机 `secrets.json`（权限 0600）或环境变量。再次设置可对 AI 说“打开短剧工作室模型设置”。
 
-本地集成测试使用合成素材和模拟 API，不消耗真实模型费用。工具链可导出视频；真实内容质量取决于用户选定的模型、素材与审阅。技术检查不代替实际观看/听审，文字模型不能凭文字草稿冒称已看过视频。当前提供顺切、逐镜音轨、配乐与字幕，不内置口型修正、复杂转场或自动发布。
+</details>
 
-参考：
+## 当前能做到哪里
 
-- [技能入口](short-drama-studio/SKILL.md)
-- [模型与工具](short-drama-studio/references/models.md)
-- [工具参数](short-drama-studio/references/tools.md)
-- [安装说明](INSTALL.md)
-- [原创制作示例](examples/script.md)
-- [离线验证](verification/check.py)
+已验证模拟 API、合成素材到 MP4 的工具链；这不等于真实短剧质量验收。影片交付需要技术检查和实际观看、听审。当前支持顺切、逐镜音轨、配乐与字幕，尚不内置口型修正、复杂转场或自动发布。
 
-原创代码与制作方法采用 MIT 许可；作品素材、模型输出与服务商使用条件需由使用者确认。
+没有配置生成服务时，可以完成用户选择的剧本或制作包；不会用测试画面冒充成片。
+
+## 继续了解
+
+| 面向使用者 | 面向开发者与 Agent |
+| :--- | :--- |
+| [平台接入与验证范围](adapters/COMPATIBILITY.md) | [AI 安装入口](INSTALL.md) |
+| [模型与密钥设置](short-drama-studio/references/models.md) | [Skill 入口](short-drama-studio/SKILL.md) · [工具参数](short-drama-studio/references/tools.md) |
+| [原创剧本示例](examples/script.md) | [工具链检查](verification/check.py) · [适配检查](verification/adapters_check.py) |
+
+---
+
+<p align="center"><strong>让创作按你的节奏推进。</strong><br>Short Drama Studio · <a href="LICENSE">MIT License</a></p>
+
+原创代码与制作方法采用 MIT 许可。作品素材、模型输出和第三方服务的使用条件由使用者确认。图标由项目维护者提供。
